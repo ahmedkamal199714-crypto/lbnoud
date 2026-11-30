@@ -33,10 +33,21 @@ function Logo({ size = 'w-24 h-24', icon = 'w-12 h-12' }) {
 
 function Welcome() {
   const [busy, setBusy] = useState(false)
+  const [mode, setMode] = useState(null) // null | 'login' | 'signup'
+  const [email, setEmail] = useState('')
+  const [pw, setPw] = useState('')
+  const [err, setErr] = useState('')
+  async function submit() {
+    if (!email.trim() || !pw) return
+    setBusy(true); setErr('')
+    try { await auth.signInEmail(mode, email, pw) } catch (e) { setErr(e.message) }
+    setBusy(false)
+  }
+  const inp = 'w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm outline-none focus:border-primary/60 transition'
   return (
     <div dir="rtl" className="h-full overflow-y-auto flex items-center justify-center pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom,0px)]">
       <div className="absolute inset-0 bg-gradient-to-b from-emerald-900/40 via-transparent to-transparent pointer-events-none" />
-      <div className="relative text-center px-6 max-w-md">
+      <div className="relative text-center px-6 max-w-md w-full">
         <Logo />
         <h1 className="font-display text-4xl font-black text-white mb-2">دفتر الدخل</h1>
         <p className="text-emerald-100/70 leading-relaxed mb-8">
@@ -51,7 +62,26 @@ function Welcome() {
           <LogIn className="w-5 h-5" />
           {busy ? 'جارٍ الفتح…' : 'تسجيل الدخول للبدء'}
         </button>
-        <p className="text-emerald-100/40 text-sm mt-4">سجّل دخولك عشان تشوف الحسابات من أي جهاز</p>
+        {!mode ? (
+          <div className="flex gap-3 mt-3">
+            <button onClick={() => setMode('signup')} className="flex-1 py-3 rounded-2xl bg-white/5 border border-white/10 font-bold text-white/80">إنشاء حساب</button>
+            <button onClick={() => setMode('login')} className="flex-1 py-3 rounded-2xl bg-white/5 border border-white/10 font-bold text-white/80">دخول بالإيميل</button>
+          </div>
+        ) : (
+          <div className="mt-4 space-y-3 text-right">
+            <p className="text-white/70 font-bold text-sm">{mode === 'signup' ? 'إنشاء حساب جديد' : 'دخول بالإيميل'}</p>
+            <input dir="ltr" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="الإيميل" className={inp} />
+            <input dir="ltr" type="password" value={pw} onChange={(e) => setPw(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} placeholder="كلمة السر" className={inp} />
+            {err && <p className="text-sm font-bold text-amber-200">{err}</p>}
+            <button onClick={submit} disabled={busy} className="w-full py-3 rounded-2xl bg-white/10 font-bold text-white disabled:opacity-60">
+              {busy ? '…' : mode === 'signup' ? 'إنشاء الحساب' : 'دخول'}
+            </button>
+            <button onClick={() => { setMode(mode === 'signup' ? 'login' : 'signup'); setErr('') }} className="w-full text-white/50 text-sm">
+              {mode === 'signup' ? 'عندي حساب، تسجيل الدخول' : 'مفيش حساب؟ إنشاء حساب'}
+            </button>
+          </div>
+        )}
+        <p className="text-emerald-100/40 text-sm mt-4">بعد التسجيل، صاحب الحساب لازم يوافق عليك من صفحة الإدارة</p>
       </div>
     </div>
   )

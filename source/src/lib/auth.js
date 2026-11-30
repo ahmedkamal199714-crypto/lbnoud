@@ -1,6 +1,6 @@
 // Auth — same API shape the app was built against (auth.signIn / getCurrentUser /
 // onAuthChange / isAppOwner), backed by Firebase Google sign-in.
-import { GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut as fbSignOut } from 'firebase/auth'
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut as fbSignOut } from 'firebase/auth'
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore'
 import { fbAuth, fbDb, OWNER_EMAIL } from './firebase'
 
@@ -52,6 +52,27 @@ export const auth = {
       }
       if (e && e.code === 'auth/popup-closed-by-user') return null
       throw e
+    }
+  },
+
+  // Email + password. mode: 'signup' | 'login'. Returns the user, throws an Arabic message on failure.
+  async signInEmail(mode, email, password) {
+    try {
+      const fn = mode === 'signup' ? createUserWithEmailAndPassword : signInWithEmailAndPassword
+      const cred = await fn(fbAuth, email.trim(), password)
+      return toUser(cred.user)
+    } catch (e) {
+      const m = {
+        'auth/email-already-in-use': 'الإيميل ده مسجّل قبل كده، جرّب تسجيل الدخول',
+        'auth/invalid-email': 'الإيميل مش صحيح',
+        'auth/weak-password': 'كلمة السر ضعيفة، لازم 6 حروف أو أكتر',
+        'auth/invalid-credential': 'الإيميل أو كلمة السر غلط',
+        'auth/user-not-found': 'الإيميل أو كلمة السر غلط',
+        'auth/wrong-password': 'الإيميل أو كلمة السر غلط',
+        'auth/operation-not-allowed': 'التسجيل بالإيميل لسه مش مفعّل',
+        'auth/too-many-requests': 'محاولات كتير، استنى شوية وجرّب تاني',
+      }
+      throw new Error(m[e && e.code] || 'تعذر إكمال العملية')
     }
   },
 

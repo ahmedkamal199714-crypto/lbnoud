@@ -58,6 +58,11 @@ function Partner() {
   }
 
   async function grant(u) {
+    // One partner only: block if a different partner already has access.
+    if (members.some((m) => m.role === VIEWER_ROLE && m.userId !== u.id)) {
+      setMsg('فيه شريك مضاف بالفعل. أوقف وصوله الأول لو عايز تضيف غيره.')
+      return
+    }
     setBusy(u.id)
     setMsg('')
     try {
@@ -91,9 +96,9 @@ function Partner() {
   }
 
   return (
-    <Card icon={Eye} title="حساب الشريك (مشاهدة فقط)">
+    <Card icon={Eye} title="حساب الشريك (مشاهدة فقط، شريك واحد)">
       <p className="text-white/50 text-sm leading-relaxed mb-4">
-        سامح يسجّل دخول مرة واحدة بحسابه (جوجل أو إيميل)، وبعدين ابحث عنه هنا بالإيميل وضيفه. هيقدر يشوف كل حاجة ويصدّر، من غير إضافة أو تعديل أو حذف.
+        سامح ينشئ حسابه من شاشة الدخول (إيميل وكلمة سر أو جوجل)، وبعدين ابحث عنه هنا بالإيميل وضيفه. هيقدر يشوف كل حاجة ويصدّر، من غير إضافة أو تعديل أو حذف.
       </p>
 
       {loading ? (
