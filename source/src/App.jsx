@@ -49,7 +49,7 @@ function Welcome() {
       <div className="absolute inset-0 bg-gradient-to-b from-emerald-900/40 via-transparent to-transparent pointer-events-none" />
       <div className="relative text-center px-6 max-w-md w-full">
         <Logo />
-        <h1 className="font-display text-4xl font-black text-white mb-2">دفتر الدخل</h1>
+        <h1 className="font-display text-4xl font-black text-white mb-2">حساب المحل</h1>
         <p className="text-emerald-100/70 leading-relaxed mb-8">
           سجّل تحويلات سامح اليومية ووزّعها بإيدك على دخل أحمد ودخل سامح وإيجار المحل والمبلغ الخاص،
           مع السحوبات والمصروفات والأرصدة المستحقة وكشف حساب كامل.
@@ -193,7 +193,7 @@ export default function App() {
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-yellow-600 flex items-center justify-center">
                 <Coins className="w-5 h-5 text-emerald-950" />
               </div>
-              <span className="font-display font-black text-xl">دفتر الدخل</span>
+              <span className="font-display font-black text-xl">حساب المحل</span>
             </div>
             <nav className="flex flex-col gap-1">
               {[...TABS, ...extra].map(({ to, label, icon: Icon }, i) => (
@@ -234,7 +234,7 @@ export default function App() {
                 <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-yellow-600 flex items-center justify-center shrink-0">
                   <Coins className="w-4 h-4 text-emerald-950" />
                 </div>
-                <span className="font-display font-black text-lg truncate">دفتر الدخل</span>
+                <span className="font-display font-black text-lg truncate">حساب المحل</span>
                 {access.status === 'viewer' && (
                   <span className="shrink-0 flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-bold text-white/60"><Eye className="w-3 h-3" />مشاهدة</span>
                 )}
