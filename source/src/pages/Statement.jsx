@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useSearchParams, Link } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { ChevronRight, ChevronLeft } from 'lucide-react'
 import { fmt, todayStr, currentMonth, monthLabel, dayLabel, CURRENCY } from '../format'
 import { PARTIES, TYPES, delta, r2 } from '../ledger'
@@ -150,11 +150,6 @@ export default function Statement() {
 
         <ExportButtons run={runExport} disabled={loading} />
 
-        {party === 'sameh' && (
-          <Link to="/sameh" className="flex items-center justify-between rounded-2xl bg-primary/10 border border-primary/25 px-4 py-3 text-sm font-bold text-primary active:scale-[0.99] transition">
-            <span>تفسير رصيد سامح: التحويلات − السحوبات − المصروفات</span><ChevronLeft className="w-4 h-4" />
-          </Link>
-        )}
 
         <section className="rounded-3xl bg-white/[0.03] border border-white/10 overflow-hidden">
           <div className="grid grid-cols-[1fr_auto_auto_auto] gap-x-3 px-4 py-2.5 text-[11px] font-bold text-white/45 border-b border-white/10">

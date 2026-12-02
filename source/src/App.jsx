@@ -7,7 +7,6 @@ import { Coins, Home as HomeIcon, ArrowLeftRight, BookOpenText, BarChart3, LogIn
 import Home from './pages/Home'
 import Movements from './pages/Movements'
 import Statement from './pages/Statement'
-import Sameh from './pages/Sameh'
 import { maybeAutoBackup } from './lib/backup'
 import Reports from './pages/Reports'
 import Capital from './pages/Capital'
@@ -264,7 +263,6 @@ export default function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/movements" element={<Movements />} />
                 <Route path="/statement" element={<Statement />} />
-                <Route path="/sameh" element={<Sameh />} />
                 <Route path="/reports" element={<Reports />} />
                 <Route path="/capital" element={<Capital />} />
                 <Route path="/audit" element={<Audit />} />
