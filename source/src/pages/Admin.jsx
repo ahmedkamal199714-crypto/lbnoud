@@ -8,8 +8,8 @@ import { download } from '../lib/download'
 import { readSpreadsheet } from '../lib/spreadsheet'
 import { GROUP, VIEWER_ROLE, SCOPE, audit, COLLECTION_LABELS } from '../ledger'
 import { todayStr } from '../format'
+import { BACKUP_COLLS, buildBackup, markBackupNow, lastBackupAt, autoBackupOn, setAutoBackup } from '../lib/backup'
 
-const BACKUP_COLLS = ['movements', 'entries', 'expenses', 'capital', 'audit_log']
 
 function Card({ icon: Icon, title, children }) {
   return (
@@ -188,25 +188,8 @@ function Backup() {
     setErr('')
     setReport(null)
     try {
-      const sheets = []
-      const checks = []
-      for (const c of BACKUP_COLLS) {
-        const [rows, count] = await Promise.all([db.selectAllShared(c), db.countShared(c)])
-        checks.push({ c, rows: rows.length, count: Number(count) || 0 })
-        sheets.push({
-          name: c,
-          columns: [
-            { header: 'id', key: 'id' }, { header: 'date', key: 'date' }, { header: 'amount', key: 'amount' },
-            { header: 'type', key: 'type' }, { header: 'json', key: 'json' },
-          ],
-          rows: rows.map((r) => {
-            const data = {}
-            for (const [k, v] of Object.entries(r)) if (k !== 'id' && k !== 'createdAt' && k !== 'updatedAt' && !k.startsWith('_')) data[k] = v
-            return { id: r.id, date: r.date || '', amount: r.amount ?? r.total ?? '', type: r.type || r.part || r.action || '', json: JSON.stringify(data) }
-          }),
-        })
-      }
-      const file = await docs.xlsx({ sheets })
+      const { file, checks } = await buildBackup()
+      markBackupNow()
       await download.saveFile(file, `نسخة-احتياطية-لبنود-${todayStr()}.xlsx`)
       await audit('backup', '', '', null, null, `نسخة احتياطية كاملة: ${checks.map((x) => `${COLLECTION_LABELS[x.c]} ${x.rows}`).join('، ')}`)
       setReport(checks)
@@ -280,6 +263,13 @@ function Backup() {
         {busy === 'backup' ? <Loader2 className="w-5 h-5 animate-spin" /> : <DatabaseBackup className="w-5 h-5" />}
         {busy === 'backup' ? 'جارٍ عمل النسخة…' : 'نسخة احتياطية كاملة'}
       </button>
+
+      <label className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-white/5 border border-white/10 p-3 text-sm cursor-pointer">
+        <span className="font-bold text-white/80">نسخة أسبوعية تلقائية
+          <span className="block text-xs font-normal text-white/45 mt-0.5">بتنزل لوحدها لما تفتح التطبيق بعد 7 أيام على آخر نسخة{lastBackupAt() ? ' · آخر نسخة: ' + new Date(lastBackupAt()).toLocaleDateString('ar-EG') : ''}</span>
+        </span>
+        <input type="checkbox" defaultChecked={autoBackupOn()} onChange={(e) => setAutoBackup(e.target.checked)} className="w-5 h-5 accent-emerald-500" />
+      </label>
 
       {report && (
         <div className="mt-3 rounded-2xl bg-white/5 border border-white/10 p-3 space-y-1.5">

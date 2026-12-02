@@ -7,6 +7,8 @@ import { Coins, Home as HomeIcon, ArrowLeftRight, BookOpenText, BarChart3, LogIn
 import Home from './pages/Home'
 import Movements from './pages/Movements'
 import Statement from './pages/Statement'
+import Sameh from './pages/Sameh'
+import { maybeAutoBackup } from './lib/backup'
 import Reports from './pages/Reports'
 import Capital from './pages/Capital'
 import Audit from './pages/Audit'
@@ -167,6 +169,12 @@ export default function App() {
     resolve()
   }, [resolve])
 
+  useEffect(() => {
+    if (!access.canEdit) return
+    const t = setTimeout(() => { maybeAutoBackup() }, 8000)
+    return () => clearTimeout(t)
+  }, [access.canEdit])
+
   if (!user) return <Welcome />
   if (access.status === 'loading') {
     return (
@@ -256,6 +264,7 @@ export default function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/movements" element={<Movements />} />
                 <Route path="/statement" element={<Statement />} />
+                <Route path="/sameh" element={<Sameh />} />
                 <Route path="/reports" element={<Reports />} />
                 <Route path="/capital" element={<Capital />} />
                 <Route path="/audit" element={<Audit />} />
